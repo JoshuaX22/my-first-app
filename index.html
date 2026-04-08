@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crap Flow — My First App</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           CSS VARIABLES (aka "Design Tokens")
+           ----------------------------------------
+           WHY: Instead of typing colors over and over,
+           we define them ONCE here. If you want to 
+           change your whole app's look, just change
+           these values. This is a pro habit to start.
+        ============================================ */
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-card: #1a1a1a;
+            --bg-card-hover: #222222;
+            --bg-input: #2a2a2a;
+            --text-primary: #f5f0e8;
+            --text-secondary: #8a8680;
+            --text-muted: #5a5650;
+            --accent: #4caf50;
+            --accent-glow: rgba(76, 175, 80, 0.15);
+            --accent-hover: #66bb6a;
+            --danger: #c45c5c;
+            --danger-hover: #d46a6a;
+            --success: #5cab7d;
+            --border: #2a2a2a;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+
+        /* ============================================
+           RESET & BASE STYLES
+           ----------------------------------------
+           WHY: Every browser has slightly different 
+           default styles. This "reset" makes everything
+           consistent before we add our own styles.
+        ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           LAYOUT — THE APP CONTAINER
+           ----------------------------------------
+           WHY: We center the app and give it a max
+           width so it looks good on phones AND big 
+           monitors. This is "responsive design."
+        ============================================ */
+        .app-container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 24px 16px 100px;
+        }
+
+        /* ============================================
+           HEADER
+           ----------------------------------------
+           The top section with the app name and stats.
+           "Fraunces" is our display font — fancy for 
+           headings, while DM Sans is clean for text.
+        ============================================ */
+        .app-header {
+            text-align: center;
+            padding: 40px 0 32px;
+        }
+
+        .app-logo {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .app-tagline {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 400;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 24px;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Fraunces', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .stat-number.accent { color: var(--accent); }
+        .stat-number.success { color: var(--success); }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        /* ============================================
+           ADD TASK FORM
+           ----------------------------------------
+           WHY: The form lets users type in a new task.
+           We use "flexbox" to put the input and button
+           side by side. Flexbox is a layout system —
+           think of it as telling boxes "line up in a row."
+        ============================================ */
+        .add-task-section {
+            margin-top: 24px;
+        }
+
+        .add-task-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .task-input {
+            flex: 1; /* Takes up all remaining space */
+            padding: 14px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .task-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .task-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .add-btn {
+            padding: 14px 20px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .add-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .add-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Character counter */
+        .char-counter {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            transition: color 0.2s;
+        }
+
+        .char-counter.warning {
+            color: var(--accent);
+        }
+
+        .char-counter.danger {
+            color: var(--danger);
+        }
+
+        /* Category selector */
+        .category-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .category-btn {
+            flex: 1;
+            padding: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .category-btn:hover {
+            border-color: var(--text-muted);
+        }
+
+        .category-btn.active-work {
+            background: rgba(100, 140, 230, 0.15);
+            border-color: #648ce6;
+            color: #648ce6;
+        }
+
+        .category-btn.active-personal {
+            background: rgba(190, 130, 220, 0.15);
+            border-color: #be82dc;
+            color: #be82dc;
+        }
+
+        .category-btn.active-health {
+            background: rgba(76, 175, 80, 0.15);
+            border-color: #4caf50;
+            color: #4caf50;
+        }
+
+        .category-btn.active-none {
+            background: rgba(138, 134, 128, 0.15);
+            border-color: var(--text-secondary);
+            color: var(--text-secondary);
+        }
+
+        /* Category badge on task cards */
+        .category-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-badge.work {
+            background: rgba(100, 140, 230, 0.15);
+            color: #648ce6;
+        }
+
+        .category-badge.personal {
+            background: rgba(190, 130, 220, 0.15);
+            color: #be82dc;
+        }
+
+        .category-badge.health {
+            background: rgba(76, 175, 80, 0.15);
+            color: #4caf50;
+        }
+
+        /* Category filter bar */
+        .category-filter-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            padding: 4px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .category-filter-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-filter-btn:hover {
+            color: var(--text-secondary);
+        }
+
+        .category-filter-btn.active {
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        /* Priority selector */
+        .priority-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .priority-btn {
+            flex: 1;
+            padding: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .priority-btn:hover {
+            border-color: var(--text-muted);
+        }
+
+        .priority-btn.active-low {
+            background: rgba(92, 171, 125, 0.15);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .priority-btn.active-medium {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .priority-btn.active-high {
+            background: rgba(196, 92, 92, 0.15);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* ============================================
+           FILTER TABS
+           ----------------------------------------
+           WHY: Filters let users show All, Active, or
+           Done tasks. This teaches you how to show/hide
+           content based on user choices — a pattern
+           used in almost every real app.
+        ============================================ */
+        .filter-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 28px;
+            padding: 4px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: var(--text-secondary);
+        }
+
+        .filter-btn.active {
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        /* ============================================
+           TASK LIST
+           ----------------------------------------
+           Each task is a "card" — a common UI pattern.
+           Cards group related info together visually.
+        ============================================ */
+        .task-list {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: all 0.2s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .task-card:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .task-card.completed {
+            opacity: 0.5;
+        }
+
+        .task-card.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Custom checkbox */
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .task-checkbox:hover {
+            border-color: var(--accent);
+        }
+
+        .task-card.completed .task-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .task-checkbox .check-icon {
+            display: none;
+            color: white;
+            font-size: 12px;
+        }
+
+        .task-card.completed .check-icon {
+            display: block;
+        }
+
+        /* Task content */
+        .task-content {
+            flex: 1;
+            min-width: 0; /* Prevents text overflow issues */
+        }
+
+        .task-text {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .task-date {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .priority-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .priority-badge.low {
+            background: rgba(92, 171, 125, 0.15);
+            color: var(--success);
+        }
+
+        .priority-badge.medium {
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        .priority-badge.high {
+            background: rgba(196, 92, 92, 0.15);
+            color: var(--danger);
+        }
+
+        /* Delete button */
+        .delete-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            opacity: 0;
+        }
+
+        .task-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            background: rgba(196, 92, 92, 0.15);
+            color: var(--danger);
+        }
+
+        /* ============================================
+           EMPTY STATE
+           ----------------------------------------
+           WHY: Always tell users what to do when there's
+           nothing to show. An empty screen is confusing.
+           This is a UX (User Experience) best practice.
+        ============================================ */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .empty-subtitle {
+            font-size: 0.8rem;
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        .app-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .clear-done-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clear-done-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .made-with {
+            margin-top: 16px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ----------------------------------------
+           WHY: @media rules change styles at different
+           screen sizes. This one makes the app look
+           good on phones (screens under 480px wide).
+        ============================================ */
+        @media (max-width: 480px) {
+            .app-header { padding: 24px 0 20px; }
+            .app-logo { font-size: 1.6rem; }
+            .stats-bar { gap: 16px; padding: 12px 16px; }
+            .stat-number { font-size: 1.2rem; }
+            .add-task-form { flex-direction: column; }
+            .add-btn { padding: 12px; }
+            .delete-btn { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="app-logo">Crap Flow</div>
+            <div class="app-tagline">Your first app. Built by you.</div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number accent" id="activeCount">0</div>
+                    <div class="stat-label">Active</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number success" id="doneCount">0</div>
+                    <div class="stat-label">Done</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ADD TASK -->
+        <section class="add-task-section">
+            <div class="add-task-form">
+                <input 
+                    type="text" 
+                    class="task-input" 
+                    id="taskInput"
+                    placeholder="What needs to be done?"
+                    maxlength="120"
+                    autofocus
+                >
+                <button class="add-btn" onclick="addTask()">Add</button>
+            </div>
+            <div class="char-counter" id="charCounter">120 characters left</div>
+            <div class="priority-row">
+                <button class="priority-btn active-low" id="pLow" onclick="setPriority('low')">Low</button>
+                <button class="priority-btn" id="pMedium" onclick="setPriority('medium')">Medium</button>
+                <button class="priority-btn" id="pHigh" onclick="setPriority('high')">High</button>
+            </div>
+            <div class="category-row">
+                <button class="category-btn active-none" id="cNone" onclick="setCategory('none')">None</button>
+                <button class="category-btn" id="cWork" onclick="setCategory('work')">Work</button>
+                <button class="category-btn" id="cPersonal" onclick="setCategory('personal')">Personal</button>
+                <button class="category-btn" id="cHealth" onclick="setCategory('health')">Health</button>
+            </div>
+        </section>
+
+        <!-- FILTERS -->
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+            <button class="filter-btn" onclick="setFilter('active', this)">Active</button>
+            <button class="filter-btn" onclick="setFilter('done', this)">Done</button>
+        </div>
+
+        <!-- CATEGORY FILTER -->
+        <div class="category-filter-bar">
+            <button class="category-filter-btn active" onclick="setCategoryFilter('all', this)">All</button>
+            <button class="category-filter-btn" onclick="setCategoryFilter('work', this)">Work</button>
+            <button class="category-filter-btn" onclick="setCategoryFilter('personal', this)">Personal</button>
+            <button class="category-filter-btn" onclick="setCategoryFilter('health', this)">Health</button>
+        </div>
+
+        <!-- TASK LIST -->
+        <div class="task-list" id="taskList"></div>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <button class="clear-done-btn" onclick="clearCompleted()">Clear completed tasks</button>
+            <div class="made-with">Built with Claude Code ✦ My First Project</div>
+        </footer>
+    </div>
+
+    <script>
+        /* =============================================
+           JAVASCRIPT — THE "BRAIN" OF YOUR APP
+           -----------------------------------------
+           HTML = the structure (skeleton)
+           CSS = the look (skin and clothes)
+           JS = the behavior (brain and muscles)
+
+           Everything below makes your app INTERACTIVE.
+           It handles adding tasks, checking them off,
+           deleting them, filtering, and saving them
+           so they survive a page refresh.
+        ============================================= */
+
+        // ---- STATE ----
+        // "State" = the current data your app is working with.
+        // Think of it like a notepad the app constantly checks.
+        let tasks = [];              // Our list of tasks (starts empty)
+        let currentFilter = 'all';   // Which filter tab is selected
+        let currentPriority = 'low'; // Which priority is selected
+        let currentCategory = 'none';      // Which category is selected when adding
+        let currentCategoryFilter = 'all'; // Which category filter tab is selected
+
+        // ---- LOCAL STORAGE ----
+        // localStorage is like a tiny filing cabinet built into
+        // every browser. Data stored here SURVIVES when you 
+        // close the tab or refresh the page.
+        // JSON.stringify = converts JavaScript objects to text
+        // JSON.parse = converts text back to JavaScript objects
+
+        function saveTasks() {
+            localStorage.setItem('taskflow-tasks', JSON.stringify(tasks));
+        }
+
+        function loadTasks() {
+            const saved = localStorage.getItem('taskflow-tasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+            }
+        }
+
+        // ---- ADD A TASK ----
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim(); // .trim() removes extra spaces
+
+            if (!text) return; // Don't add empty tasks
+
+            // Create a task "object" — a bundle of related info.
+            // Every task has a unique ID (using Date.now() which 
+            // gives the current time in milliseconds — guaranteed unique).
+            const task = {
+                id: Date.now(),
+                text: text,
+                priority: currentPriority,
+                category: currentCategory,
+                completed: false,
+                createdAt: new Date().toLocaleDateString('en-US', {
+                    month: 'short', day: 'numeric'
+                })
+            };
+
+            tasks.unshift(task); // .unshift() adds to the BEGINNING of the list
+            saveTasks();
+            renderTasks();
+
+            // Clear the input field so user can type a new task
+            input.value = '';
+            input.focus();
+        }
+
+        // ---- TOGGLE TASK COMPLETE ----
+        function toggleTask(id) {
+            // .find() searches the array for a task matching the ID
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed; // flip true↔false
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // ---- DELETE A TASK ----
+        function deleteTask(id) {
+            // .filter() creates a NEW array, keeping only items
+            // that pass the test (here: tasks whose ID doesn't match)
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        // ---- CLEAR ALL COMPLETED TASKS ----
+        function clearCompleted() {
+            tasks = tasks.filter(t => !t.completed);
+            saveTasks();
+            renderTasks();
+        }
+
+        // ---- SET PRIORITY ----
+        function setPriority(level) {
+            currentPriority = level;
+
+            // Update which button looks "active"
+            document.getElementById('pLow').className = 'priority-btn' + (level === 'low' ? ' active-low' : '');
+            document.getElementById('pMedium').className = 'priority-btn' + (level === 'medium' ? ' active-medium' : '');
+            document.getElementById('pHigh').className = 'priority-btn' + (level === 'high' ? ' active-high' : '');
+        }
+
+        // ---- SET CATEGORY ----
+        // Works just like setPriority — updates which category
+        // button looks "active" and stores the choice.
+        function setCategory(cat) {
+            currentCategory = cat;
+
+            document.getElementById('cNone').className = 'category-btn' + (cat === 'none' ? ' active-none' : '');
+            document.getElementById('cWork').className = 'category-btn' + (cat === 'work' ? ' active-work' : '');
+            document.getElementById('cPersonal').className = 'category-btn' + (cat === 'personal' ? ' active-personal' : '');
+            document.getElementById('cHealth').className = 'category-btn' + (cat === 'health' ? ' active-health' : '');
+        }
+
+        // ---- SET CATEGORY FILTER ----
+        // Filters the task list to only show tasks from one category.
+        function setCategoryFilter(cat, btn) {
+            currentCategoryFilter = cat;
+
+            document.querySelectorAll('.category-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            renderTasks();
+        }
+
+        // ---- SET FILTER ----
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+
+            // Remove "active" class from all filter buttons,
+            // then add it to the one that was clicked
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            renderTasks();
+        }
+
+        // ---- RENDER (DRAW) THE TASK LIST ----
+        // This is the most important function. It reads the current
+        // state (tasks + filter) and REBUILDS the entire list on screen.
+        // This "re-render everything" pattern is how frameworks
+        // like React work under the hood.
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+
+            // Apply the current status filter (All / Active / Done)
+            let filtered = tasks;
+            if (currentFilter === 'active') {
+                filtered = tasks.filter(t => !t.completed);
+            } else if (currentFilter === 'done') {
+                filtered = tasks.filter(t => t.completed);
+            }
+
+            // Apply the category filter
+            if (currentCategoryFilter !== 'all') {
+                filtered = filtered.filter(t => t.category === currentCategoryFilter);
+            }
+
+            // Update the stats counters
+            const total = tasks.length;
+            const done = tasks.filter(t => t.completed).length;
+            const active = total - done;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('activeCount').textContent = active;
+            document.getElementById('doneCount').textContent = done;
+
+            // If no tasks match the filter, show the empty state
+            if (filtered.length === 0) {
+                const messages = {
+                    all: { icon: '✦', title: 'No tasks yet', sub: 'Add your first task above' },
+                    active: { icon: '✓', title: 'All caught up!', sub: 'No active tasks right now' },
+                    done: { icon: '☐', title: 'Nothing completed', sub: 'Check off a task to see it here' }
+                };
+                const msg = messages[currentFilter];
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">${msg.icon}</div>
+                        <div class="empty-title">${msg.title}</div>
+                        <div class="empty-subtitle">${msg.sub}</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Build the HTML for each task card
+            // .map() transforms each task object into an HTML string
+            // .join('') glues them all together into one big string
+            list.innerHTML = filtered.map(task => `
+                <div class="task-card ${task.completed ? 'completed' : ''}">
+                    <div class="task-checkbox" onclick="toggleTask(${task.id})">
+                        <span class="check-icon">✓</span>
+                    </div>
+                    <div class="task-content">
+                        <div class="task-text">${escapeHTML(task.text)}</div>
+                        <div class="task-meta">
+                            <span class="priority-badge ${task.priority}">${task.priority}</span>
+                            ${task.category && task.category !== 'none' ? `<span class="category-badge ${task.category}">${task.category}</span>` : ''}
+                            <span class="task-date">${task.createdAt}</span>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})" title="Delete task">✕</button>
+                </div>
+            `).join('');
+        }
+
+        // ---- SECURITY: ESCAPE HTML ----
+        // WHY: If someone types <script>alert('hacked')</script>
+        // as a task, we don't want that to actually RUN as code.
+        // This converts special characters to safe versions.
+        // This is called "XSS protection" — a real security skill.
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ---- CHARACTER COUNTER ----
+        // Updates the "X characters left" text as you type.
+        // Also changes color when you're running low.
+        document.getElementById('taskInput').addEventListener('input', function() {
+            const remaining = 120 - this.value.length;
+            const counter = document.getElementById('charCounter');
+            counter.textContent = remaining + ' characters left';
+
+            // Change color based on how many characters are left
+            counter.className = 'char-counter';
+            if (remaining <= 10) {
+                counter.classList.add('danger');
+            } else if (remaining <= 30) {
+                counter.classList.add('warning');
+            }
+        });
+
+        // ---- KEYBOARD SHORTCUT ----
+        // Let users press Enter to add a task (not just click the button)
+        document.getElementById('taskInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        // ---- START THE APP ----
+        // When the page first loads, load any saved tasks
+        // and draw them on screen.
+        loadTasks();
+        renderTasks();
+    </script>
+</body>
+</html>
